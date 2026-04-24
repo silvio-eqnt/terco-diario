@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Santo Terco</title>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Cormorant+Garamond:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#c9a84c;--gold-light:#f5d98b;--gold-dim:#7a5f28;--bg:#0a0806;--text:#e8dfc8;--text-dim:#8a7a5a;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Cormorant Garamond',serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;justify-content:center;}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse 60% 40% at 50% 0%,rgba(120,80,20,.20) 0%,transparent 70%),radial-gradient(ellipse 40% 60% at 80% 80%,rgba(80,50,10,.14) 0%,transparent 60%);}
+.app{position:relative;z-index:1;width:100%;max-width:540px;padding:64px 18px 60px;display:flex;flex-direction:column;align-items:center;}
+
+/* BOTAO SAIR - NUNCA SOME */
+#btn-sair{position:fixed;top:14px;left:14px;z-index:9999;display:flex;align-items:center;gap:6px;background:rgba(201,168,76,.18);border:1px solid rgba(201,168,76,.55);border-radius:10px;padding:9px 15px;font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:600;color:var(--gold-light);cursor:pointer;transition:all .2s;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 2px 14px rgba(0,0,0,.6);}
+#btn-sair:active{transform:scale(.95);}
+
+/* CONFIRMACAO */
+.conf-ov{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:10000;display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .22s;}
+.conf-ov.open{opacity:1;pointer-events:all;}
+.conf-box{background:#131008;border:1px solid rgba(201,168,76,.22);border-radius:18px;padding:30px 24px;width:100%;max-width:320px;text-align:center;transform:scale(.92);transition:transform .25s cubic-bezier(.34,1.2,.64,1);}
+.conf-ov.open .conf-box{transform:scale(1);}
+.conf-ico{font-size:36px;display:block;margin-bottom:12px;}
+.conf-titulo{font-family:'IM Fell English',serif;font-style:italic;font-size:20px;color:var(--gold-light);margin-bottom:8px;}
+.conf-msg{font-size:14px;color:var(--text-dim);line-height:1.6;margin-bottom:22px;}
+.conf-btns{display:flex;gap:10px;justify-content:center;}
+.conf-btn{flex:1;padding:11px 8px;border:none;border-radius:10px;cursor:pointer;font-family:'Cormorant Garamond',serif;font-size:14px;font-weight:600;letter-spacing:.05em;transition:all .2s;}
+.conf-sim{background:linear-gradient(135deg,#b8892a,#e8c45e);color:#1a1008;}
+.conf-nao{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);color:var(--text-dim);}
+
+/* HEADER */
+.header{text-align:center;margin-bottom:16px;width:100%;}
+.cross{font-size:26px;display:block;margin-bottom:6px;animation:glow 3s ease-in-out infinite;}
+@keyframes glow{0%,100%{filter:drop-shadow(0 0 8px rgba(201,168,76,.4));}50%{filter:drop-shadow(0 0 22px rgba(201,168,76,.9));}}
+.titulo{font-family:'IM Fell English',serif;font-size:clamp(22px,6vw,30px);color:var(--gold-light);letter-spacing:.05em;}
+.subtitulo{font-size:clamp(10px,2.8vw,13px);color:var(--text-dim);margin-top:5px;letter-spacing:.12em;text-transform:uppercase;}
+
+/* BADGE */
+.badge{display:inline-flex;align-items:center;gap:6px;background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.22);border-radius:99px;padding:5px 16px;font-size:clamp(10px,2.8vw,12px);letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:16px;}
+
+/* BANNER MERCADO PAGO */
+.mp-banner{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:18px;background:linear-gradient(135deg,rgba(0,158,227,.16),rgba(0,90,170,.10));border:1px solid rgba(0,158,227,.35);border-radius:14px;padding:14px 16px;text-decoration:none;color:inherit;position:relative;overflow:hidden;transition:transform .2s;}
+.mp-banner:active{transform:scale(.98);}
+.mp-banner::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(0,158,227,.10),transparent);transform:translateX(-100%);animation:shimmer 3s ease-in-out infinite;}
+@keyframes shimmer{0%,100%{transform:translateX(-100%);opacity:0;}50%{transform:translateX(100%);opacity:1;}}
+.mp-icon{font-size:28px;flex-shrink:0;animation:beat 2.5s ease-in-out infinite;}
+@keyframes beat{0%,100%{transform:scale(1);}14%{transform:scale(1.22);}28%{transform:scale(1);}42%{transform:scale(1.12);}56%{transform:scale(1);}}
+.mp-text{flex:1;}
+.mp-title{font-family:'IM Fell English',serif;font-size:clamp(13px,3.8vw,16px);color:#7ecef5;margin-bottom:2px;}
+.mp-sub{font-size:clamp(10px,2.6vw,12px);color:rgba(126,206,245,.60);}
+.mp-chip{flex-shrink:0;display:flex;align-items:center;gap:5px;background:rgba(0,158,227,.20);border:1px solid rgba(0,158,227,.40);border-radius:9px;padding:7px 12px;font-size:clamp(11px,2.8vw,13px);font-weight:700;color:#009ee3;white-space:nowrap;}
+
+/* PROGRESS */
+.prog-wrap{width:100%;margin-bottom:14px;}
+.prog-labels{display:flex;justify-content:space-between;font-size:clamp(9px,2.5vw,11px);color:var(--text-dim);letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px;}
+.prog-bar{width:100%;height:3px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--gold-dim),var(--gold-light));border-radius:2px;transition:width .5s ease;}
+
+/* DEZENAS */
+.dezenas{display:flex;gap:6px;margin-bottom:14px;align-items:center;justify-content:center;}
+.dez-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;background:rgba(255,255,255,.10);border:1px solid rgba(201,168,76,.18);transition:all .4s;}
+.dez-dot.completa{background:var(--gold);border-color:var(--gold-light);box-shadow:0 0 8px rgba(201,168,76,.6);}
+.dez-dot.ativa{background:rgba(201,168,76,.4);border-color:var(--gold);animation:dp 1.5s ease-in-out infinite;}
+@keyframes dp{0%,100%{box-shadow:0 0 6px rgba(201,168,76,.4);}50%{box-shadow:0 0 14px rgba(201,168,76,.8);}}
+.dez-sep{width:14px;height:1px;background:rgba(201,168,76,.2);flex-shrink:0;}
+
+/* FAIXA */
+.faixa{width:100%;text-align:center;font-family:'IM Fell English',serif;font-style:italic;font-size:clamp(12px,3.6vw,15px);color:var(--gold-light);margin-bottom:10px;line-height:1.4;animation:fu .5s ease forwards;}
+@keyframes fu{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:none;}}
+
+/* CARD */
+.card-wrap{width:100%;margin-bottom:14px;}
+.card-lbl{font-size:clamp(9px,2.5vw,11px);letter-spacing:.12em;text-transform:uppercase;color:var(--gold-dim);margin-bottom:7px;padding-left:2px;}
+.card{background:rgba(255,255,255,.05);border:1px solid rgba(201,168,76,.13);border-radius:14px;padding:clamp(14px,5vw,26px);font-size:clamp(14px,4vw,16px);line-height:1.85;color:var(--text);font-weight:300;text-align:center;min-height:110px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;transition:opacity .2s;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(201,168,76,.3),transparent);}
+.card-inner{width:100%;}
+
+/* BEADS */
+.beads{margin-top:14px;display:flex;gap:5px;flex-wrap:wrap;justify-content:center;}
+.bead{width:clamp(12px,3.5vw,14px);height:clamp(12px,3.5vw,14px);border-radius:50%;flex-shrink:0;background:rgba(255,255,255,.08);border:1px solid rgba(201,168,76,.15);transition:all .3s;}
+.bead.rezada{background:var(--gold);border-color:var(--gold-light);box-shadow:0 0 5px rgba(201,168,76,.5);}
+.bead.ativa{background:rgba(245,217,139,.5);border-color:var(--gold-light);animation:bp 1.2s ease-in-out infinite;}
+@keyframes bp{0%,100%{transform:scale(1);}50%{transform:scale(1.2);box-shadow:0 0 10px rgba(201,168,76,.8);}}
+
+/* MISTERIO CARD */
+.etapa-lbl{display:inline-block;background:rgba(201,168,76,.12);border:1px solid rgba(201,168,76,.2);border-radius:6px;padding:3px 10px;font-size:clamp(9px,2.5vw,11px);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.mist-nome{font-family:'IM Fell English',serif;font-style:italic;font-size:clamp(16px,4.5vw,20px);color:var(--gold-light);line-height:1.4;margin-bottom:16px;}
+
+/* BTN VER EXPLICACAO */
+.btn-ver{display:inline-flex;align-items:center;gap:7px;background:transparent;border:1px solid rgba(201,168,76,.32);border-radius:9px;padding:10px 18px;font-family:'Cormorant Garamond',serif;font-size:clamp(13px,3.4vw,15px);color:var(--gold);cursor:pointer;letter-spacing:.05em;transition:all .2s;}
+.btn-ver:active{background:rgba(201,168,76,.16);}
+
+/* BTN PRINCIPAL */
+.btn-wrap{width:100%;display:flex;flex-direction:column;gap:10px;align-items:center;}
+.btn-gold{width:100%;max-width:360px;padding:clamp(13px,4vw,16px) 24px;border:none;border-radius:12px;font-family:'Cormorant Garamond',serif;font-size:clamp(14px,4vw,16px);font-weight:500;letter-spacing:.10em;text-transform:uppercase;cursor:pointer;transition:all .2s;background:linear-gradient(135deg,#b8892a 0%,#e8c45e 50%,#b8892a 100%);color:#1a1008;box-shadow:0 4px 20px rgba(201,168,76,.25);}
+.btn-gold:active{transform:scale(.98);}
+
+/* CONCLUSAO */
+.conclusao{text-align:center;padding:16px;width:100%;animation:fu .8s ease forwards;}
+.conclusao .ico{font-size:44px;display:block;margin-bottom:14px;filter:drop-shadow(0 0 16px rgba(201,168,76,.6));}
+.conclusao h3{font-family:'IM Fell English',serif;font-size:clamp(22px,6vw,28px);color:var(--gold-light);margin-bottom:10px;}
+.conclusao p{font-size:clamp(14px,3.8vw,16px);color:var(--text-dim);line-height:1.7;font-style:italic;}
+.ornament{color:var(--gold-dim);font-size:16px;margin:8px 0 14px;letter-spacing:6px;}
+.fade-out{opacity:0!important;}
+
+/* MODAL EXPLICACAO */
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.84);z-index:500;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .28s;}
+.modal-ov.open{opacity:1;pointer-events:all;}
+.modal-sheet{background:#131008;border:1px solid rgba(201,168,76,.15);border-bottom:none;border-radius:22px 22px 0 0;width:100%;max-width:540px;max-height:88vh;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .34s cubic-bezier(.34,1.08,.64,1);padding-bottom:env(safe-area-inset-bottom,16px);}
+.modal-ov.open .modal-sheet{transform:translateY(0);}
+.modal-handle{width:36px;height:4px;background:rgba(201,168,76,.22);border-radius:2px;margin:12px auto 0;flex-shrink:0;}
+.modal-hdr{padding:16px 50px 14px 20px;border-bottom:1px solid rgba(201,168,76,.10);flex-shrink:0;position:relative;}
+.modal-kicker{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-dim);margin-bottom:4px;}
+.modal-titulo{font-family:'IM Fell English',serif;font-style:italic;font-size:clamp(17px,4.8vw,21px);color:var(--gold-light);line-height:1.3;}
+.modal-fechar{position:absolute;top:14px;right:14px;width:30px;height:30px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:50%;color:var(--text-dim);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.modal-body{overflow-y:auto;padding:20px 22px 24px;-webkit-overflow-scrolling:touch;flex:1;font-size:clamp(14px,3.8vw,16px);line-height:1.9;color:var(--text);font-weight:300;}
+.modal-body p{margin-bottom:16px;}
+.modal-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:44px 20px;color:var(--text-dim);font-size:15px;}
+.spinner{width:26px;height:26px;border:2px solid rgba(201,168,76,.18);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.modal-div{text-align:center;color:var(--gold-dim);font-size:14px;letter-spacing:8px;margin:12px 0 4px;}
+</style>
+</head>
+<body>
+
+<!-- BOTAO SAIR: fora do .app, nunca recriado -->
+<button id="btn-sair">&#8592; Sair</button>
+
+<!-- CONFIRMACAO SAIR -->
+<div class="conf-ov" id="conf-ov">
+  <div class="conf-box">
+    <span class="conf-ico">&#128221;</span>
+    <div class="conf-titulo">Sair do Ter&#231;o?</div>
+    <div class="conf-msg">Seu progresso ser&#225; perdido.<br>Deseja realmente sair?</div>
+    <div class="conf-btns">
+      <button class="conf-btn conf-nao" id="conf-nao">Continuar rezando</button>
+      <button class="conf-btn conf-sim" id="conf-sim">Sim, sair</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EXPLICACAO MISTERIOS -->
+<div class="modal-ov" id="modal-ov">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-hdr">
+      <div class="modal-kicker" id="modal-kicker"></div>
+      <div class="modal-titulo" id="modal-titulo"></div>
+      <button class="modal-fechar" id="modal-fechar">&#10005;</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="app">
+
+  <div class="header">
+    <span class="cross">&#10013;</span>
+    <h1 class="titulo">Santo Ter&#231;o</h1>
+    <div class="subtitulo" id="subtitulo-dia"></div>
+  </div>
+
+  <div class="badge" id="badge"></div>
+
+  <a class="mp-banner" href="https://mpago.la/2VfNEWt" target="_blank" rel="noopener noreferrer">
+    <span class="mp-icon">&#128591;</span>
+    <div class="mp-text">
+      <div class="mp-title">Apoie este projeto</div>
+      <div class="mp-sub">Sua oferta ajuda a manter este ter&#231;o vivo</div>
+    </div>
+    <div class="mp-chip">Mercado Pago &#8594;</div>
+  </a>
+
+  <div class="prog-wrap">
+    <div class="prog-labels">
+      <span>Progresso</span>
+      <span id="prog-txt">0 / 53 Ave-Marias</span>
+    </div>
+    <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+
+  <div class="dezenas" id="dezenas"></div>
+
+  <div id="faixa-wrap" style="width:100%;display:none;">
+    <div class="faixa" id="faixa-txt"></div>
+  </div>
+
+  <div class="card-wrap">
+    <div class="card-lbl" id="card-lbl"></div>
+    <div class="card" id="card">
+      <div class="card-inner" id="card-inner"></div>
+    </div>
+  </div>
+
+  <div class="btn-wrap" id="btn-wrap">
+    <button class="btn-gold" id="btn-prox">Pr&#243;xima Ora&#231;&#227;o</button>
+  </div>
+
+</div>
+
+<script>
+(function(){
+'use strict';
+
+// ================================================================
+// ORACOES
+// ================================================================
+var O={
+  sinal:'Pelo sinal da Santa Cruz,\nlivrai-nos Deus, nosso Senhor, dos nossos inimigos.\nEm nome do Pai, do Filho e do Espirito Santo. Amen.',
+  credo:'Creio em Deus Pai Todo-Poderoso,\nCriador do ceu e da terra.\nE em Jesus Cristo, seu unico Filho, nosso Senhor,\nque foi concebido pelo poder do Espirito Santo,\nnasceu da Virgem Maria,\npadeceu sob Poncio Pilatos,\nfoi crucificado, morto e sepultado,\ndesceu a mansao dos mortos,\nressuscitou ao terceiro dia,\nsubiu aos ceus,\nesta sentado a direita de Deus Pai Todo-Poderoso,\ndonde ha de vir a julgar os vivos e os mortos.\nCreio no Espirito Santo,\nna Santa Igreja Catolica,\nna comunhao dos santos,\nna remissao dos pecados,\nna ressurreicao da carne,\nna vida eterna. Amen.',
+  pai:'Pai Nosso que estais nos ceus,\nsantificado seja o Vosso nome,\nvenha a nos o Vosso Reino,\nseja feita a Vossa vontade,\nassim na terra como no ceu.\nO pao nosso de cada dia nos dai hoje,\nperdoai as nossas ofensas,\nassim como nos perdoamos a quem nos tem ofendido,\ne nao nos deixeis cair em tentacao,\nmas livrai-nos do mal. Amen.',
+  ave:'Ave Maria, cheia de graca,\no Senhor e convosco,\nbendita sois vos entre as mulheres,\ne bendito e o fruto do vosso ventre, Jesus.\nSanta Maria, Mae de Deus,\nrogai por nos pecadores,\nagora e na hora de nossa morte. Amen.',
+  gloria:'Gloria ao Pai, ao Filho e ao Espirito Santo,\ncomo era no principio, agora e sempre. Amen.',
+  jac:'O meu Jesus,\nperdoai-nos, livrai-nos do fogo do inferno,\nlevai as almas todas para o ceu.',
+  salve:'Salve Rainha, Mae de misericordia,\nvida, docura e esperanca nossa, salve!\nA vos bradamos, os degredados filhos de Eva,\na vos suspiramos, gemendo e chorando neste vale de lagrimas.\nEia, pois, advogada nossa,\nesses vossos olhos misericordiosos a nos volvei,\ne depois deste desterro, mostrai-nos Jesus,\nbendito fruto do vosso ventre.\nO clemente, o piedosa,\no doce sempre Virgem Maria.\nRogai por nos, Santa Mae de Deus,\npara que sejamos dignos das promessas de Cristo. Amen.'
+};
+
+// ================================================================
+// MISTERIOS
+// ================================================================
+var M={
+  gozosos:{emoji:'🌹',nome:'Misterios Gozosos',dias:'Segunda e Sabado',
+    lista:['Anunciacao do Anjo a Maria','Visitacao de Maria a Isabel','Nascimento de Jesus','Apresentacao de Jesus no Templo','Encontro de Jesus no Templo']},
+  dolorosos:{emoji:'🥀',nome:'Misterios Dolorosos',dias:'Terca e Sexta',
+    lista:['Agonia de Jesus no Horto','Flagelacao de Jesus','Coroacao de Espinhos','Jesus Carrega a Cruz','Crucificacao e Morte de Jesus']},
+  gloriosos:{emoji:'✨',nome:'Misterios Gloriosos',dias:'Domingo e Quarta',
+    lista:['Ressurreicao de Jesus','Ascensao de Jesus ao Ceu','Descida do Espirito Santo','Assuncao de Maria','Coroacao de Maria']},
+  luminosos:{emoji:'🌟',nome:'Misterios Luminosos',dias:'Quinta',
+    lista:['Batismo de Jesus no Jordao','Milagre nas Bodas de Cana','Proclamacao do Reino de Deus','Transfiguracao de Jesus','Instituicao da Eucaristia']}
+};
+
+// ================================================================
+// EXPLICACOES
+// ================================================================
+var E={};
+E['Anunciacao do Anjo a Maria']='O Anjo Gabriel foi enviado por Deus a Nazare para anunciar a jovem Maria que ela seria a mae do Salvador. Maria perguntou como isso seria possivel, pois nao conhecia homem. O anjo explicou que o Espirito Santo a cobriria com sua sombra.\n\nMaria respondeu com total liberdade: Eis aqui a serva do Senhor, faca-se em mim segundo a tua palavra. Nesse instante o Verbo eterno assumiu a natureza humana no seu seio. E o misterio da Encarnacao, fundamento de toda a fe crista.\n\nAo meditar neste misterio, somos convidados a imitar a humildade de Maria, acolhendo plenamente a vontade divina em nossa vida.';
+E['Visitacao de Maria a Isabel']='Apos receber a boa nova, Maria partiu para as montanhas da Judeia para visitar sua prima Isabel, gravida de Joao Batista. Ao ouvir a saudacao de Maria, o menino saltou de alegria no ventre de Isabel, que exclamou: Bendita es tu entre as mulheres!\n\nMaria proclamou o Magnificat, cantico de louvor que a Igreja reza diariamente, reconhecendo a grandeza de Deus que olhou para a sua humildade.\n\nEste misterio ensina a alegria de levar Cristo aos outros. Toda caridade crista e uma visitacao, uma presenca que transforma e alegra.';
+E['Nascimento de Jesus']='Jose e Maria foram a Belem para o censo e nao encontraram lugar na hospedaria. Maria deu a luz seu filho primogenito numa manjedoura e o deitou no presepio.\n\nAnjos anunciaram aos pastores: Hoje vos nasceu um Salvador, que e Cristo Senhor. Os Magos do Oriente, guiados por uma estrela, foram adora-lo com ouro, incenso e mirra.\n\nNo Natal contemplamos o abaixamento de Deus que, sendo infinitamente rico, se fez pobre por nos. Este misterio nos liberta do orgulho e nos ensina a encontrar Deus na simplicidade.';
+E['Apresentacao de Jesus no Templo']='Quarenta dias apos o nascimento, Jose e Maria levaram Jesus ao Templo para cumprir a Lei: consagrar o primogenito ao Senhor e oferecer o sacrificio dos pobres.\n\nO anciao Simeao tomou Jesus nos bracos e louvou a Deus: meus olhos viram a salvacao preparada para todos os povos. Ele profetizou que uma espada traspassaria a alma de Maria.\n\nEste misterio revela que Jesus pertence a Deus e ao mundo, e nos convida a oferecer nossa propria vida ao Senhor como resposta de amor.';
+E['Encontro de Jesus no Templo']='Com doze anos, Jesus foi a Jerusalem para a Pascoa. Na volta, os pais perceberam que ele nao estava na caravana. Depois de tres dias, encontraram-no no Templo debatendo com os doutores.\n\nMaria disse: Filho, por que fizeste isso conosco? Jesus respondeu: Nao sabieis que eu devia estar nas coisas de meu Pai? Maria guardava tudo em seu coracao.\n\nEste misterio e o convite a buscar a Deus com ardencia. Quando nos sentimos longe dEle, o caminho e procura-Lo na oracao e na Palavra.';
+E['Agonia de Jesus no Horto']='No Jardim do Getsemani, Jesus orou com angustia tao intensa que seu suor tornou-se como gotas de sangue. Pediu aos discipulos que vigiassem, mas eles dormiam.\n\nJesus orou: Pai, afasta de mim este calice; contudo, nao se faca a minha vontade, mas a tua. Um anjo veio conforta-lo. Em seguida Judas chegou com a turba e Jesus foi preso.\n\nEsse misterio revela o remedio para o sofrimento: a oracao confiante e a entrega a vontade do Pai. Nao a minha vontade, mas a tua e a oracao mais corajosa que existe.';
+E['Flagelacao de Jesus']='Entregue a Pilatos, Jesus foi flagelado, castigo brutalmente humilhante. Os soldados o amarraram a uma coluna e o acoitaram com instrumento que lacerava a carne.\n\nIsaias profetizou seculos antes: Ele foi traspassado por causa das nossas transgressoes. Pelas suas chagas fomos curados.\n\nEste misterio nos convida a penitencia e ao reconhecimento de que toda cura da humanidade passa pelo sofrimento redentor de Cristo, que amou ate o extremo.';
+E['Coroacao de Espinhos']='Os soldados teceram uma coroa de espinhos e a puseram na cabeca de Jesus, vestiram-no com manto purpura e zombavam: Salve, Rei dos Judeus! Pilatos o apresentou: Ecce Homo. O povo clamou: Crucifica-o!\n\nA realeza de Jesus foi rejeitada exatamente quando foi mais autenticamente revelada.\n\nEsse misterio convida a combater o orgulho e a soberba, e a reconhecer em Cristo o unico Senhor verdadeiro, cuja coroa de gloria emergiu das trevas da humilhacao.';
+E['Jesus Carrega a Cruz']='Condenado, Jesus carregou sua cruz para o Golgo. Simao de Cirene foi obrigado a ajuda-lo. No caminho Jesus caiu multiplas vezes, mas sempre se levantou.\n\nJesus disse as mulheres: Nao choreis por mim, mas por vos mesmas e por vossos filhos.\n\nEste misterio fala da experiencia humana do sofrimento. Toda pessoa carrega sua cruz. Jesus nao aboliu o sofrimento, mas o transformou: ao caminhar conosco, deu sentido redentor a toda dor.';
+E['Crucificacao e Morte de Jesus']='No Calvario, Jesus foi crucificado entre dois ladroes. Perdoou seus algozes, prometeu o paraiso ao ladrao arrependido e confiou Maria a Joao.\n\nQuando o sol escureceu, Jesus clamou: Pai, nas tuas maos entrego o meu espirito, e expirou. O veu do Templo rasgou-se ao meio e o centuriao confessou: Este homem era justo.\n\nA crucificacao e o apice da revelacao do amor de Deus. A morte de Jesus e a vitoria do amor sobre o odio e da misericordia sobre o pecado.';
+E['Ressurreicao de Jesus']='No terceiro dia, as mulheres foram ao sepulcro e o encontraram vazio. Um anjo disse: Nao esta aqui, ressuscitou! O Ressuscitado apareceu a Maria Madalena, aos discipulos de Emaus e aos onze no Cenaoculo.\n\nTome, que duvidara, ao ver Jesus exclamou: Meu Senhor e meu Deus!\n\nA Ressurreicao e o fundamento absoluto da fe crista. Ela revela que o amor e mais forte que a morte. Para o cristao, a vida inteira e uma caminhada pascal que comecou no Batismo.';
+E['Ascensao de Jesus ao Ceu']='Quarenta dias apos a Ressurreicao, Jesus deu a missao final: Ide e fazei discipulos de todas as nacoes. Em seguida foi elevado ao alto e uma nuvem o subtraiu da vista dos discipulos.\n\nAnjos disseram: Esse Jesus que foi arrebatado vira da mesma forma como o vistes subir.\n\nA Ascensao nao e um abandono, e uma nova forma de presenca. Jesus sobe como intercessor eterno. Vou preparar-vos um lugar. Este misterio fortalece a esperanca crista.';
+E['Descida do Espirito Santo']='No Pentecoste, os Apostolos estavam reunidos com Maria quando um vento impetuoso encheu a casa. Linguas de fogo pousaram sobre eles e todos ficaram cheios do Espirito Santo.\n\nPedro, que havia negado Jesus, pregou corajosamente e tres mil se converteram. Era o nascimento da Igreja.\n\nO Espirito Santo e o dom definitivo de Jesus a sua Igreja. O cristao e convidado a abrir-se aos seus dons: sabedoria, entendimento, conselho, fortaleza, ciencia, piedade e temor de Deus.';
+E['Assuncao de Maria']='Maria foi assumida em corpo e alma a gloria do ceu, dogma definido por Pio XII em 1950. A tradicao creu que Deus nao permitiria que o corpo que gerou o Filho eterno experimentasse a corrupcao.\n\nA Assuncao antecipa o que aguarda toda a humanidade redimida: a ressurreicao do corpo e a vida eterna. Maria e o primeiro fruto maduro da Redencao.\n\nNosso destino nao e desaparecer na materia, mas ser glorificados em corpo e alma. Maria no ceu e o sinal de esperanca que a Igreja contempla como seu futuro.';
+E['Coroacao de Maria']='Assumida ao ceu, Maria e coroada como Rainha por seu Filho Jesus Cristo. E o misterio que encerra o Terco e coroa toda a reflexao sobre sua vida.\n\nMaria nao reina por poder proprio, mas participando da realeza de Cristo. E Rainha porque cooperou plenamente na Redencao, do sim de Nazare ate a dor do Calvario.\n\nComo Rainha e Mae, ela intercede por seus filhos. Toda a oracao do Terco termina aqui: na certeza de que somos amados por aquela que disse sim em Nazare.';
+E['Batismo de Jesus no Jordao']='Joao resistia batizar Jesus: Sou eu que preciso ser batizado por ti! Mas Jesus insistiu para cumprir toda a justica. Ao sair da agua, o Espirito desceu em forma de pomba e uma voz disse: Este e o meu Filho amado.\n\nEra a primeira revelacao publica da Santissima Trindade na historia da salvacao.\n\nO Batismo de Jesus santificou as aguas e instituiu o Batismo cristao. O cristao e convidado a recordar seu Batismo: e filho amado de Deus, chamado a santidade.';
+E['Milagre nas Bodas de Cana']='O vinho acabou na festa e Maria disse a Jesus: Nao tem vinho. Jesus respondeu: Minha hora ainda nao chegou. Mas Maria disse aos servidores: Fazei tudo o que ele vos disser.\n\nJesus transformou agua em vinho excelente. Era o inicio dos sinais, e os discipulos creram nele.\n\nMaria e a intercessora que percebe as necessidades e as leva a Jesus. Fazei tudo o que ele vos disser e a sintese de toda a espiritualidade mariana. Cana antecipa a Eucaristia.';
+E['Proclamacao do Reino de Deus']='Jesus pregou: O tempo esta cumprido e o Reino de Deus esta proximo. Convertei-vos e crede no Evangelho. Chamou pescadores, publicanos, pecadores e os enviou como apostolos. Curou, perdoou, ressuscitou.\n\nO Reino esta presente onde o amor e a misericordia de Deus se manifestam, como semente que cresce e fermento que transforma.\n\nSomos convidados a conversao radical e ao compromisso de construir um mundo mais justo e fraterno a luz do Evangelho.';
+E['Transfiguracao de Jesus']='No monte Tabor, diante de Pedro, Tiago e Joao, o rosto de Jesus resplandeceu como o sol. Apareceram Moises e Elias. Uma nuvem luminosa os cobriu e uma voz disse: Este e o meu Filho amado: ouvi-o!\n\nOs discipulos cairam com o rosto em terra. Jesus os tocou: Levantai-vos e nao temais.\n\nA Transfiguracao antecipa a gloria ressuscitada e foi dada como forca para suportar o escandalo da Cruz. Toda pessoa, em Cristo, esta destinada a ser transfigurada pela luz divina.';
+E['Instituicao da Eucaristia']='Na ultima noite, Jesus tomou o pao, deu gracas, partiu-o e disse: Tomai e comei: isto e o meu Corpo. Depois tomou o calice: Este calice e a Nova Alianca no meu Sangue derramado por vos.\n\nA Eucaristia e o maior dom de Jesus: sua presenca real e permanente. Nao e simbolo, e o proprio Cristo oferecendo-Se a cada Missa.\n\nSomos convidados a participar com fe viva, conscientes de que nos tornamos o que recebemos. Quem come a minha carne tem a vida eterna.';
+
+// ================================================================
+// UTILS
+// ================================================================
+function tipoHoje(){
+  var d=new Date().getDay();
+  if(d===0||d===3)return 'gloriosos';
+  if(d===1||d===6)return 'gozosos';
+  if(d===2||d===5)return 'dolorosos';
+  return 'luminosos';
+}
+
+function montarSeq(tipo){
+  var m=M[tipo],s=[];
+  s.push({t:'txt',lbl:'Sinal da Cruz',txt:O.sinal});
+  s.push({t:'txt',lbl:'Credo',txt:O.credo});
+  s.push({t:'txt',lbl:'Pai Nosso',txt:O.pai});
+  for(var k=0;k<3;k++) s.push({t:'ave',total:3,ai:k});
+  s.push({t:'txt',lbl:'Gloria',txt:O.gloria});
+  for(var d=0;d<5;d++){
+    s.push({t:'mist',dez:d+1,nome:m.lista[d]});
+    s.push({t:'txt',lbl:'Pai Nosso',txt:O.pai});
+    for(var j=0;j<10;j++) s.push({t:'ave',total:10,ai:j,dez:d});
+    s.push({t:'txt',lbl:'Gloria',txt:O.gloria});
+    s.push({t:'txt',lbl:'Oracao de Jacinta',txt:O.jac});
+  }
+  s.push({t:'txt',lbl:'Salve Rainha',txt:O.salve});
+  return s;
+}
+
+function jacPos(di){return 7+di*14+13;}
+function getMiz(){for(var j=idx;j>=0;j--)if(seq[j]&&seq[j].t==='mist')return seq[j];return null;}
+function br(t){return t.replace(/\n/g,'<br>');}
+
+// ================================================================
+// ESTADO
+// ================================================================
+var tipo,seq,idx,avesTotal;
+
+// ================================================================
+// INIT
+// ================================================================
+function init(){
+  tipo=tipoHoje();seq=montarSeq(tipo);idx=0;avesTotal=0;
+  var m=M[tipo];
+  document.getElementById('subtitulo-dia').textContent=m.dias;
+  document.getElementById('badge').textContent=m.emoji+' '+m.nome;
+  var dw=document.getElementById('dezenas');
+  dw.innerHTML='';
+  for(var i=0;i<5;i++){
+    if(i>0){var sp=document.createElement('div');sp.className='dez-sep';dw.appendChild(sp);}
+    var dot=document.createElement('div');dot.className='dez-dot';dot.id='dez-'+i;dw.appendChild(dot);
+  }
+  // Resetar card e botao
+  document.getElementById('card-lbl').textContent='';
+  document.getElementById('card-inner').innerHTML='';
+  var bw=document.getElementById('btn-wrap');
+  bw.innerHTML='';
+  var b=document.createElement('button');
+  b.id='btn-prox';b.className='btn-gold';b.textContent='Pr\u00f3xima Ora\u00e7\u00e3o';
+  b.addEventListener('click',proximo);
+  bw.appendChild(b);
+  render();
+}
+
+// ================================================================
+// RENDER — so atualiza card-lbl, card-inner e btn-prox, nunca recria o .app
+// ================================================================
+function render(){
+  document.getElementById('prog-txt').textContent=avesTotal+' / 53 Ave-Marias';
+  document.getElementById('prog-fill').style.width=(avesTotal/53*100).toFixed(1)+'%';
+
+  // Dezenas
+  for(var i=0;i<5;i++){
+    var el=document.getElementById('dez-'+i);
+    if(!el)continue;
+    el.className='dez-dot';
+    var step=seq[idx]||{};
+    if(step.dez!==undefined&&step.dez===i)el.classList.add('ativa');
+    if(idx>jacPos(i))el.classList.add('completa');
+  }
+
+  var fw=document.getElementById('faixa-wrap');
+  var ft=document.getElementById('faixa-txt');
+  var ma=getMiz();
+
+  // FIM
+  if(idx>=seq.length){
+    document.getElementById('card-lbl').textContent='';
+    document.getElementById('card-inner').innerHTML=
+      '<div class="conclusao">'+
+        '<span class="ico">&#128221;</span>'+
+        '<div class="ornament">&#183; &#183; &#183;</div>'+
+        '<h3>Ter&#231;o Conclu&#237;do</h3>'+
+        '<p>Que Nossa Senhora interceda por voc&#234;<br>e por todas as suas inten&#231;&#245;es. Am&#233;m.</p>'+
+      '</div>';
+    var bw=document.getElementById('btn-wrap');
+    bw.innerHTML='';
+    var br2=document.createElement('button');
+    br2.className='btn-gold';br2.textContent='Rezar Novamente';
+    br2.addEventListener('click',init);
+    bw.appendChild(br2);
+    fw.style.display='none';
+    for(var i=0;i<5;i++){var e2=document.getElementById('dez-'+i);if(e2)e2.className='dez-dot completa';}
+    return;
+  }
+
+  var step=seq[idx];
+
+  // MISTERIO
+  if(step.t==='mist'){
+    fw.style.display='block';ft.textContent=step.dez+'\u00ba Misterio';
+    document.getElementById('card-lbl').textContent='';
+    document.getElementById('card-inner').innerHTML=
+      '<div class="etapa-lbl">'+step.dez+'\u00aa Dezena</div>'+
+      '<div class="mist-nome">'+step.nome+'</div>'+
+      '<button class="btn-ver" id="btn-ver">&#128214; Entender este mist\u00e9rio</button>';
+    // evento no botao ver — captura nome e dez em closure
+    (function(n,d){
+      document.getElementById('btn-ver').onclick=function(){abrirModal(n,d);};
+    }(step.nome,step.dez));
+    document.getElementById('btn-prox').textContent='Rezar esta Dezena \u2192';
+    return;
+  }
+
+  // TEXTO
+  if(step.t==='txt'){
+    fw.style.display=ma?'block':'none';
+    if(ma)ft.textContent=ma.dez+'\u00ba Misterio: '+ma.nome;
+    document.getElementById('card-lbl').textContent=step.lbl;
+    document.getElementById('card-inner').innerHTML=br(step.txt);
+    document.getElementById('btn-prox').textContent='Pr\u00f3xima Ora\u00e7\u00e3o \u2192';
+    return;
+  }
+
+  // AVE-MARIA
+  if(step.t==='ave'){
+    fw.style.display=ma?'block':'none';
+    if(ma)ft.textContent=ma.dez+'\u00ba Misterio: '+ma.nome;
+    var total=step.total,ai=step.ai;
+    document.getElementById('card-lbl').textContent=
+      total===3?'Ave-Maria Inicial '+(ai+1)+' de 3':'Ave-Maria '+(ai+1)+' de 10';
+    var bds='<div class="beads">';
+    for(var i=0;i<total;i++){
+      var cls='bead';
+      if(i<ai)cls+=' rezada';else if(i===ai)cls+=' ativa';
+      bds+='<div class="'+cls+'"></div>';
+    }
+    bds+='</div>';
+    document.getElementById('card-inner').innerHTML=br(O.ave)+bds;
+    document.getElementById('btn-prox').textContent=
+      ai<total-1?'Pr\u00f3xima Ave-Maria \u2192':'Continuar \u2192';
+  }
+}
+
+// ================================================================
+// PROXIMO
+// ================================================================
+function proximo(){
+  if(idx>=seq.length)return;
+  if(seq[idx].t==='ave')avesTotal++;
+  idx++;
+  var card=document.getElementById('card');
+  card.classList.add('fade-out');
+  setTimeout(function(){card.classList.remove('fade-out');render();},180);
+}
+
+// ================================================================
+// MODAL EXPLICACAO
+// ================================================================
+var cache={};
+function abrirModal(nome,dez){
+  document.getElementById('modal-kicker').textContent=dez+'\u00ba Misterio';
+  document.getElementById('modal-titulo').textContent=nome;
+  document.getElementById('modal-body').innerHTML='<div class="modal-loading"><div class="spinner"></div><span>Carregando...</span></div>';
+  document.getElementById('modal-ov').classList.add('open');
+  document.body.style.overflow='hidden';
+  var txt=cache[nome]||E[nome]||'Explicacao nao encontrada.';
+  cache[nome]=txt;
+  var ps=txt.split(/\n\n+/).filter(function(p){return p.trim();});
+  document.getElementById('modal-body').innerHTML=
+    ps.map(function(p){return'<p>'+p.trim().replace(/\n/g,'<br>')+'</p>';}).join('')+
+    '<div class="modal-div">&#183; &#183; &#183;</div>';
+}
+function fecharModal(){
+  document.getElementById('modal-ov').classList.remove('open');
+  document.body.style.overflow='';
+}
+document.getElementById('modal-fechar').addEventListener('click',fecharModal);
+document.getElementById('modal-ov').addEventListener('click',function(e){if(e.target===this)fecharModal();});
+
+// ================================================================
+// BOTAO SAIR + CONFIRMACAO
+// ================================================================
+function abrirConf(){document.getElementById('conf-ov').classList.add('open');document.body.style.overflow='hidden';}
+function fecharConf(){document.getElementById('conf-ov').classList.remove('open');document.body.style.overflow='';}
+document.getElementById('btn-sair').addEventListener('click',abrirConf);
+document.getElementById('conf-nao').addEventListener('click',fecharConf);
+document.getElementById('conf-sim').addEventListener('click',function(){fecharConf();init();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){fecharModal();fecharConf();}});
+
+// ================================================================
+// START
+// ================================================================
+document.getElementById('btn-prox').addEventListener('click',proximo);
+init();
+
+}());
+</script>
+</body>
+</html>
